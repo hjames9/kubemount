@@ -1,0 +1,24 @@
+#
+# ClusterRole for kubemount.
+#
+# The read-only rules (get/list/watch) are required for the watch cache that
+# backs all filesystem reads.  The write rules (create/update/patch/delete) are
+# only required when kubemount is not mounted --read-only.  Remove the write
+# rule if you want to enforce a read-only mount cluster-side.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kubemount
+  labels:
+    app.kubernetes.io/name: kubemount
+    app.kubernetes.io/component: filesystem
+rules:
+  # Read path: required for the watch cache (list + watch) and file reads (get).
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["get", "list", "watch"]
+  # Write path: required for spec.yaml writes and os.Remove.
+  # Remove this rule to enforce a read-only mount at the RBAC level.
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["create", "update", "patch", "delete"]
